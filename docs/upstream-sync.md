@@ -1,46 +1,25 @@
-# Upstream sync (automation plan)
+# Upstream sync
 
-Goal: when upstream changes (WordPress core releases, Gutenberg releases, docs updates), the repo should **regenerate indexes** and (eventually) **open PRs** that update affected skills/references.
+The [Upstream Sync workflow](../.github/workflows/upstream-sync.yml) refreshes the WordPress and Gutenberg version indexes every Monday at 04:17 UTC. You can also run it manually from GitHub Actions or send an `upstream-release` repository dispatch event.
 
-## What to automate first (low risk)
+The workflow uses the built-in GitHub token to open or update a pull request from `chore/upstream-indices` when the JSON files change. It requires no AI provider key. Contributors review the release changes and update affected skills separately.
 
-1. **Indexes and matrices**
-   - WordPress core version list (latest stable + recent).
-   - Gutenberg releases list (latest stable + recent).
-   - WordPress ↔ Gutenberg mapping table (derived from canonical docs where available).
-2. **Routing metadata refresh**
-   - Update `shared/references/*.json` files only.
+## Run locally
 
-This keeps automation deterministic and reviewable before it starts rewriting skill prose.
+From the repository root, run these commands to refresh and inspect the indexes.
 
-## Later automation (higher risk)
+```sh
+node shared/scripts/update-upstream-indices.mjs
+git diff -- shared/references/
+```
 
-- “Reference chunk regeneration” from upstream docs into `skills/*/references/*.md`.
-- Task-shaped deltas (e.g. a new Gutenberg package, new block APIs, changes in theme.json schema).
-- Semi-automated PRs that include:
-  - regenerated references
-  - updated checklists
-  - updated eval scenarios
-
-## Scripts
-
-- `shared/scripts/update-upstream-indices.mjs`
-  - Fetches upstream sources and rewrites JSON indexes in `shared/references/`.
-
-## CI / PR bot design (recommended)
-
-- Schedule a workflow (daily/weekly).
-- Run `shared/scripts/update-upstream-indices.mjs`.
-- If `git diff` is non-empty, open a PR with:
-  - a summary of changes
-  - links to upstream release notes
-  - a checklist for human review (“does this impact blocks/themes/plugin workflows?”)
+The script writes `wordpress-core-versions.json`, `gutenberg-releases.json`, and `wp-gutenberg-version-map.json` in `shared/references/`. If the mapping file reports `table-not-found`, check the [WordPress version guide](https://developer.wordpress.org/block-editor/contributors/versions-in-wordpress/) before drawing conclusions from the empty list.
 
 ## Validation
 
-- Always run `node eval/harness/run.mjs`.
-- Optional: use Agent Skills reference validator:
-  - `skills-ref validate skills/<skill-name>`
+- Check whether the releases affect block, theme, or plugin workflows before updating skill instructions or evaluation scenarios.
+- Run `node eval/harness/run.mjs`.
+- Optionally validate each changed skill with `skills-ref validate skills/<skill-name>`.
 
 ## Canonical sources
 

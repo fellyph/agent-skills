@@ -2,6 +2,8 @@ name: Upstream Sync
 
 on:
   workflow_dispatch:
+  repository_dispatch:
+    types: [upstream-release]
   schedule:
     - cron: "17 4 * * 1" # Mondays
 
@@ -21,6 +23,7 @@ jobs:
       - name: Create PR if changed
         uses: peter-evans/create-pull-request@v6
         with:
+          add-paths: shared/references/*.json
           commit-message: "chore: refresh upstream indices"
           title: "chore: refresh upstream indices"
           body: |
